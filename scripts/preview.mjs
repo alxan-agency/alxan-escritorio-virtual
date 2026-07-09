@@ -91,6 +91,26 @@ if (startLayer) {
   });
 }
 
+// Contorno das zonas interativas (áreas): JITSI = azul, SILENT = laranja
+const areaLayer = map.layers.find((l) => l.type === "objectgroup" && l.name === "areas");
+if (areaLayer) {
+  for (const o of areaLayer.objects || []) {
+    const isJitsi = (o.properties || []).some((p) => p.name === "jitsiRoom");
+    const col = isJitsi ? [70, 140, 255] : [255, 150, 40];
+    const x0 = Math.round(o.x), y0 = Math.round(o.y);
+    const x1 = Math.round(o.x + o.width), y1 = Math.round(o.y + o.height);
+    const stroke = (px, py) => {
+      if (px < 0 || py < 0 || px >= out.width || py >= out.height) return;
+      const di = (py * out.width + px) * 4;
+      out.data[di] = col[0]; out.data[di + 1] = col[1]; out.data[di + 2] = col[2]; out.data[di + 3] = 255;
+    };
+    for (let t = 0; t < 3; t++) {
+      for (let px = x0; px < x1; px++) { stroke(px, y0 + t); stroke(px, y1 - 1 - t); }
+      for (let py = y0; py < y1; py++) { stroke(x0 + t, py); stroke(x1 - 1 - t, py); }
+    }
+  }
+}
+
 const outName = basename(mapFile).replace(/\.tmj$/, "") + "-preview.png";
 writeFileSync(join(ROOT, outName), PNG.sync.write(out));
 console.log(`${outName} gerado (${out.width}x${out.height}px)`);
