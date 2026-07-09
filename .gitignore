@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .env.secret
 dist.zip
+
+# previews gerados localmente
+*-preview.png
