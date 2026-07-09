@@ -223,12 +223,15 @@ const map = {
   tiledversion: office.tiledversion ?? "1.11.0",
   nextlayerid: 20, nextobjectid: objId,
   tilesets: office.tilesets,
+  // ORDEM IMPORTA: start/collisions vão no FUNDO (como no office.tmj) — a colisão
+  // vem da prop collides=true do tileset, não do desenho; assim os tiles de zona
+  // ("BLOCK"/"START") ficam cobertos por floor/walls/furniture e não aparecem.
   layers: [
+    tileLayer("start", start, 5),
+    tileLayer("collisions", collide, 4),
     tileLayer("floor", floor, 1),
     tileLayer("walls", walls, 2),
     tileLayer("furniture", furniture, 3),
-    tileLayer("collisions", collide, 4),
-    tileLayer("start", start, 5),
     { id: 6, name: "areas", type: "objectgroup", visible: true, opacity: 1, x: 0, y: 0, draworder: "topdown", objects: areaObjects },
     { id: 7, name: "floorLayer", type: "objectgroup", visible: true, opacity: 1, x: 0, y: 0, draworder: "topdown", objects: [] },
   ],

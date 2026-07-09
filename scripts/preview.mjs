@@ -60,10 +60,11 @@ function blit(gid, dx, dy) {
   }
 }
 
-// Renderiza só as camadas visuais (pula collisions/start; opcionalmente marca-as)
-const visual = new Set(["floor", "walls", "furniture", "above"]);
+// Renderiza TODAS as tilelayers na ordem do arquivo — fiel ao WorkAdventure.
+// Se start/collisions estiverem na ordem errada (por cima), os tiles de zona
+// aparecem aqui igualzinho ao WA, expondo o bug antes de publicar.
 for (const l of map.layers) {
-  if (l.type !== "tilelayer" || !visual.has(l.name)) continue;
+  if (l.type !== "tilelayer" || l.visible === false) continue;
   for (let i = 0; i < l.data.length; i++) {
     const gid = l.data[i];
     if (!gid) continue;
@@ -71,24 +72,6 @@ for (const l of map.layers) {
     const y = Math.floor(i / map.width) * TS;
     blit(gid, x, y);
   }
-}
-
-// Marca o spawn (retângulo verde) e as portas ficam visíveis como gaps
-const startLayer = map.layers.find((l) => l.name === "start");
-if (startLayer) {
-  startLayer.data.forEach((gid, i) => {
-    if (!gid) return;
-    const px = (i % map.width) * TS;
-    const py = Math.floor(i / map.width) * TS;
-    for (let y = 0; y < TS; y++)
-      for (let x = 0; x < TS; x++) {
-        const di = ((py + y) * out.width + (px + x)) * 4;
-        out.data[di] = 60;
-        out.data[di + 1] = 220;
-        out.data[di + 2] = 90;
-        out.data[di + 3] = 255;
-      }
-  });
 }
 
 // Contorno das zonas interativas (áreas): JITSI = azul, SILENT = laranja
